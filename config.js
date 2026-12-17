@@ -1,7 +1,45 @@
 globalThis.ONBOARDING_CONFIG = {
   domains: {
     windows: "cafom.com",
-    google: "vente-unique.com"
+    // Domaine Google proposé par défaut dans le popup
+    google: "vente-unique.com",
+    // Domaines Google au choix (ceux de Google Admin)
+    googleChoices: [
+      "amarenasolution.com",
+      "amb.vente-unique.com",
+      "auv.vente-unique.com",
+      "caseo.ch",
+      "dev.habitat.fr",
+      "diamant-unique.com",
+      "distri-service.eu",
+      "habitat-design.com",
+      "habitat.fr",
+      "kauf-unique.at",
+      "kauf-unique.de",
+      "venta-unica.com",
+      "vente-unique-delivery.eu",
+      "vente-unique.at",
+      "vente-unique.be",
+      "vente-unique.ch",
+      "vente-unique.co.uk",
+      "vente-unique.com",
+      "vente-unique.cz",
+      "vente-unique.de",
+      "vente-unique.dk",
+      "vente-unique.es",
+      "vente-unique.fi",
+      "vente-unique.fr",
+      "vente-unique.hu",
+      "vente-unique.ie",
+      "vente-unique.it",
+      "vente-unique.lu",
+      "vente-unique.nl",
+      "vente-unique.no",
+      "vente-unique.pl",
+      "vente-unique.pt",
+      "vente-unique.se",
+      "vente-unique.sk"
+    ]
   },
   login: {
     // Placé entre l'initiale du prénom et le nom (ex. "." donne j.dupont)

@@ -155,16 +155,47 @@ test("l'identité n'est prête qu'avec prénom, nom et identifiant", async () =>
   draft.setField("firstName", " Jean ");
   assert.equal(draft.identity(), null);
   draft.setField("lastName", "Dupont");
-  assert.deepEqual(draft.identity(), { firstName: "Jean", lastName: "Dupont", login: "jdupont" });
+  assert.deepEqual(draft.identity(), {
+    firstName: "Jean",
+    lastName: "Dupont",
+    login: "jdupont",
+    googleDomain: "vente-unique.com",
+    email: "jdupont@vente-unique.com"
+  });
 });
 
-test("terminer refuse une arrivée sans destinataire valide", async () => {
+test("le domaine Google est vente-unique.com par défaut et peut être changé", async () => {
+  const { draft } = await newDraft();
+  draft.setField("firstName", "Jean");
+  draft.setField("lastName", "Dupont");
+  assert.equal(draft.googleEmail(), "jdupont@vente-unique.com");
+  draft.setField("googleDomain", "habitat.fr");
+  assert.equal(draft.googleEmail(), "jdupont@habitat.fr");
+  assert.equal(draft.clear().googleDomain, "vente-unique.com");
+});
+
+test("un brouillon avec un domaine inconnu revient au domaine par défaut", async () => {
+  const { draft } = await newDraft({ storage: memoryStorage({ draft: { googleDomain: "inconnu.com" } }) });
+  assert.equal(draft.snapshot().googleDomain, "vente-unique.com");
+});
+
+test("terminer refuse une arrivée sans identité", async () => {
+  const { draft, storage } = await newDraft();
+  draft.setField("firstName", "Jean");
+  draft.setField("recipients", "rh@exemple.com");
+  assert.equal(await draft.complete(), null);
+  assert.ok(storage.store.draft);
+});
+
+test("sans destinataire saisi, le mail part au seul nouvel arrivant", async () => {
   const { draft, storage } = await newDraft();
   draft.setField("firstName", "Jean");
   draft.setField("lastName", "Dupont");
+  draft.setField("googleDomain", "vente-unique.fr");
   draft.setField("recipients", "pas-une-adresse");
-  assert.equal(await draft.complete(), null);
-  assert.ok(storage.store.draft);
+  const payload = await draft.complete();
+  assert.deepEqual(payload.recipients, ["jdupont@vente-unique.fr"]);
+  assert.deepEqual(storage.store.recipients, []);
 });
 
 test("terminer mémorise les destinataires, oublie le brouillon et renvoie le mail", async () => {
@@ -177,8 +208,10 @@ test("terminer mémorise les destinataires, oublie le brouillon et renvoie le ma
     firstName: "Jean",
     lastName: "Dupont",
     login: "jdupont",
+    googleDomain: "vente-unique.com",
+    email: "jdupont@vente-unique.com",
     modelAccount: "Paul Martin",
-    recipients: ["rh@exemple.com", "manager@exemple.com"],
+    recipients: ["rh@exemple.com", "manager@exemple.com", "jdupont@vente-unique.com"],
     windowsPassword,
     googlePassword
   });

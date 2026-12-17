@@ -39,6 +39,11 @@
             <span class="hint">Initiale du prénom + nom, sans accents</span>
           </label>
           <label>
+            Domaine Google
+            <select id="google-domain" name="googleDomain"></select>
+            <span class="hint">Adresse Google : <strong id="google-email">—</strong></span>
+          </label>
+          <label>
             Compte modèle
             <input id="model-account" name="modelAccount" type="text" placeholder="Prénom Nom">
             <span class="hint">Compte à reproduire pour les groupes emails et les droits BO</span>
@@ -58,7 +63,7 @@
           <label>
             Adresses email
             <input id="recipients" name="recipients" type="email" multiple placeholder="support@exemple.com, manager@exemple.com">
-            <span class="hint">Séparez plusieurs adresses par une virgule</span>
+            <span class="hint">Séparez plusieurs adresses par une virgule. Le nouvel arrivant est ajouté automatiquement.</span>
           </label>
         </section>
 

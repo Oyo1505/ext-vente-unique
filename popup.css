@@ -35,7 +35,9 @@ h2 { margin: 0 0 10px; font: 700 11px/1.2 Arial, sans-serif; letter-spacing: .08
 .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 label { display: grid; gap: 5px; margin-bottom: 12px; color: var(--muted); font: 11px Arial, sans-serif; }
 input { width: 100%; min-height: 35px; border: 1px solid var(--line); border-radius: 3px; padding: 8px 9px; color: var(--ink); background: rgba(255, 255, 255, .7); font: 14px Georgia, serif; }
-input:focus { outline: 2px solid var(--mint); border-color: var(--green); }
+select { width: 100%; min-height: 35px; border: 1px solid var(--line); border-radius: 3px; padding: 7px 6px; color: var(--ink); background: rgba(255, 255, 255, .7); font: 14px Georgia, serif; }
+.hint strong { color: var(--ink); font-weight: 700; }
+input:focus, select:focus { outline: 2px solid var(--mint); border-color: var(--green); }
 .hint { color: var(--muted); font-size: 10px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; }
 .tag { color: var(--green); font: 10px Arial, sans-serif; }
