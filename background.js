@@ -35,11 +35,11 @@ function renderSubject({ firstName, lastName }) {
   return configTemplate(ONBOARDING_CONFIG.email.subject, { firstName, lastName });
 }
 
-function renderBody({ login, modelAccount, windowsPassword, googlePassword }) {
+function renderBody({ login, email, modelAccount, windowsPassword, googlePassword }) {
   return configTemplate(ONBOARDING_CONFIG.body, {
     windowsLogin: `${login}@${ONBOARDING_CONFIG.domains.windows}`,
     windowsPassword,
-    googleLogin: `${login}@${ONBOARDING_CONFIG.domains.google}`,
+    googleLogin: email,
     googlePassword,
     modelAccount
   });

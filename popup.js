@@ -10,6 +10,10 @@ const loginInput = document.querySelector("#login");
 const modelAccountInput = document.querySelector("#model-account");
 const arrivalDateInput = document.querySelector("#arrival-date");
 const recipientsInput = document.querySelector("#recipients");
+const googleDomainSelect = document.querySelector("#google-domain");
+const googleEmailText = document.querySelector("#google-email");
+
+googleDomainSelect.append(...config.domains.googleChoices.map(domain => new Option(domain, domain)));
 
 // Brouillon en mémoire (storage.session, jamais écrit sur disque) pour survivre à la fermeture du popup ;
 // seuls les destinataires sont mémorisés sur disque (storage.local)
@@ -30,6 +34,7 @@ const fieldInputs = {
   login: loginInput,
   modelAccount: modelAccountInput,
   arrivalDate: arrivalDateInput,
+  googleDomain: googleDomainSelect,
   recipients: recipientsInput,
   windowsPassword: document.querySelector("#windows-password"),
   googlePassword: document.querySelector("#google-password")
@@ -40,9 +45,10 @@ function render(snapshot) {
   Object.entries(fieldInputs).forEach(([field, input]) => {
     if (input.value !== snapshot[field]) input.value = snapshot[field];
   });
+  googleEmailText.textContent = draft.googleEmail() || "—";
 }
 
-async function fillAdminForm({ firstName, lastName, login, password }) {
+async function fillAdminForm({ firstName, lastName, login, googleDomain, password }) {
   const clean = text => (text ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const visible = element => element.offsetParent !== null;
@@ -93,6 +99,28 @@ async function fillAdminForm({ firstName, lastName, login, password }) {
   fill("Prénom", /^pr[ée]nom$/i, firstName);
   fill("Nom", /^nom$/i, lastName);
   fill("E-mail principal", /adresse e-?mail principale/i, login);
+
+  // Liste des domaines à côté de l'e-mail principal : l'ouvrir si besoin et choisir le domaine
+  const press = element => {
+    ["mousedown", "mouseup", "click"].forEach(type =>
+      element.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window })));
+  };
+  const domainPattern = /^@?[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+  const domainSelect = [...document.querySelectorAll('[role="listbox"], [role="combobox"], [aria-haspopup="listbox"]')]
+    .filter(visible)
+    .find(element => domainPattern.test(clean(element.innerText)));
+  const selectedDomain = () => clean(domainSelect?.innerText).replace(/^@/, "");
+  if (domainSelect && selectedDomain() !== googleDomain) {
+    press(domainSelect);
+    await wait(400);
+    const option = [...document.querySelectorAll('[role="option"]')]
+      .find(element => clean(element.innerText).replace(/^@/, "") === googleDomain);
+    if (option) {
+      press(option);
+      await wait(300);
+    }
+  }
+  (domainSelect && selectedDomain() === googleDomain ? filled : missing).push("Domaine");
 
   if (password) {
     const clickByText = pattern => {
@@ -269,7 +297,7 @@ retrievePageInfoButton.addEventListener("click", async () => {
   }
 });
 
-["firstName", "lastName", "modelAccount", "arrivalDate", "recipients"].forEach(field => {
+["firstName", "lastName", "modelAccount", "arrivalDate", "googleDomain", "recipients"].forEach(field => {
   fieldInputs[field].addEventListener("input", event => render(draft.setField(field, event.target.value)));
 });
 loginInput.addEventListener("input", () => render(draft.editLogin(loginInput.value)));
@@ -294,7 +322,6 @@ fillGoogleFormButton.addEventListener("click", async () => {
         func: fillBoForm,
         args: [{
           ...identity,
-          email: `${identity.login}@${config.domains.google}`,
           password: config.bo.password,
           arrivalDate: draft.snapshot().arrivalDate
         }]
@@ -340,7 +367,7 @@ form.addEventListener("submit", async event => {
   const payload = await draft.complete();
 
   if (!payload) {
-    showStatus("Complétez l'identité et au moins un destinataire.", true);
+    showStatus("Complétez l'identité avant d'ouvrir la rédaction.", true);
     return;
   }
 

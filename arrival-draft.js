@@ -14,6 +14,7 @@ function createArrivalDraft({ config, storage, randomIndex = cryptoRandomIndex }
       lastName: "",
       login: "",
       loginEdited: false,
+      googleDomain: config.domains.google,
       modelAccount: "",
       // Date d'arrivée au format ISO (AAAA-MM-JJ), vide si inconnue
       arrivalDate: "",
@@ -91,11 +92,12 @@ function createArrivalDraft({ config, storage, randomIndex = cryptoRandomIndex }
       // Un brouillon partiel ne doit jamais laisser un mot de passe vide
       if (!state.windowsPassword) state.windowsPassword = generatePassword();
       if (!state.googlePassword) state.googlePassword = generatePassword();
+      if (!config.domains.googleChoices.includes(state.googleDomain)) state.googleDomain = config.domains.google;
       storage.saveDraft({ ...state });
       return snapshot();
     },
 
-    // field : firstName | lastName | modelAccount | arrivalDate | recipients
+    // field : firstName | lastName | modelAccount | arrivalDate | googleDomain | recipients
     setField(field, value) {
       return update({ [field]: value });
     },
@@ -130,27 +132,36 @@ function createArrivalDraft({ config, storage, randomIndex = cryptoRandomIndex }
       return snapshot();
     },
 
+    // Adresse Google du nouvel arrivant, ou "" si l'identifiant manque
+    googleEmail() {
+      const login = state.login.trim();
+      return login ? `${login}@${state.googleDomain}`.toLowerCase() : "";
+    },
+
     // Identité prête pour remplir un formulaire, ou null si incomplète
     identity() {
       const firstName = state.firstName.trim();
       const lastName = state.lastName.trim();
       const login = state.login.trim();
-      return firstName && lastName && login ? { firstName, lastName, login } : null;
+      return firstName && lastName && login
+        ? { firstName, lastName, login, googleDomain: state.googleDomain, email: this.googleEmail() }
+        : null;
     },
 
-    // Termine l'arrivée : mémorise les destinataires, oublie le brouillon et renvoie le contenu du mail.
-    // Renvoie null si l'identité ou les destinataires manquent.
+    // Termine l'arrivée : mémorise les destinataires saisis, oublie le brouillon et renvoie le contenu du mail.
+    // Le nouvel arrivant est toujours ajouté aux destinataires du mail, sans être mémorisé.
+    // Renvoie null si l'identité manque.
     async complete() {
       const identity = this.identity();
+      if (!identity) return null;
       const recipients = parseRecipients();
-      if (!identity || !recipients.length) return null;
       await storage.saveRecipients(recipients);
       // Arrivée terminée : on oublie le brouillon pour ne pas réutiliser les mots de passe
       await storage.removeDraft();
       return {
         ...identity,
         modelAccount: state.modelAccount.trim(),
-        recipients,
+        recipients: [...new Set([...recipients, identity.email])],
         windowsPassword: state.windowsPassword,
         googlePassword: state.googlePassword
       };
